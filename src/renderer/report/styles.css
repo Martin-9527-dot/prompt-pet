@@ -1,0 +1,106 @@
+/* src/renderer/report/styles.css */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "Microsoft YaHei", sans-serif;
+  background: #0d0d1a;
+  color: #f0f0f0;
+  min-height: 100vh;
+}
+#report-container {
+  max-width: 440px; margin: 0 auto; padding: 16px;
+}
+#report-card {
+  background: linear-gradient(160deg, #1a1040 0%, #0f1a30 30%, #1a1a2e 60%, #101025 100%);
+  border-radius: 20px; padding: 32px 24px;
+  border: 1px solid #2a2a4a;
+  box-shadow: 0 8px 40px rgba(100, 80, 200, 0.15);
+}
+
+/* 头部 */
+.report-header { text-align: center; margin-bottom: 28px; }
+.report-year {
+  font-size: 22px; font-weight: 700;
+  background: linear-gradient(135deg, #cba6f7, #89b4fa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.report-date { font-size: 12px; color: #6c7086; margin-top: 4px; }
+
+/* 大数字 */
+.report-bignum {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px;
+  margin-bottom: 28px;
+}
+.bignum-item { text-align: center; }
+.bignum-value {
+  font-size: 26px; font-weight: 800;
+  background: linear-gradient(135deg, #f9e2af, #fab387);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.bignum-label { font-size: 10px; color: #6c7086; margin-top: 2px; text-transform: uppercase; }
+
+/* 区块 */
+.report-section { margin-bottom: 24px; }
+.section-title { font-size: 13px; font-weight: 600; color: #a6adc8; margin-bottom: 10px; }
+
+/* 风格标签 */
+.style-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.style-tag {
+  background: rgba(203,166,247,0.15); color: #cba6f7;
+  padding: 4px 12px; border-radius: 16px; font-size: 12px;
+  border: 1px solid rgba(203,166,247,0.25);
+}
+
+/* 平台条 */
+.platform-bar {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.platform-name { font-size: 12px; width: 80px; text-align: right; color: #a6adc8; }
+.platform-track {
+  flex: 1; height: 20px; background: rgba(255,255,255,0.05);
+  border-radius: 10px; overflow: hidden;
+}
+.platform-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, #cba6f7, #89b4fa);
+  display: flex; align-items: center; padding-left: 8px;
+  font-size: 10px; font-weight: 600; color: #1e1e2e;
+  min-width: 30px;
+}
+.platform-pct { font-size: 11px; color: #6c7086; width: 36px; }
+
+/* 场景列表 */
+.scene-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  font-size: 12px; color: #cdd6f4;
+}
+.scene-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.scene-count { margin-left: auto; color: #6c7086; font-size: 11px; }
+
+/* 等级 */
+.report-level {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.03); border-radius: 14px;
+  padding: 16px; margin-bottom: 20px;
+}
+.level-icon { font-size: 36px; }
+.level-text { display: flex; flex-direction: column; }
+.level-name { font-size: 18px; font-weight: 700; color: #f9e2af; }
+.level-sub { font-size: 11px; color: #6c7086; margin-top: 2px; }
+
+/* 底部 */
+.report-footer { text-align: center; font-size: 11px; color: #45475a; padding-top: 8px; }
+
+/* 操作按钮 */
+#report-actions {
+  display: flex; gap: 10px; justify-content: center; margin-top: 20px;
+}
+.act-btn {
+  padding: 8px 20px; border-radius: 10px; font-size: 13px;
+  cursor: pointer; border: none; font-weight: 600;
+}
+.act-btn.primary { background: #cba6f7; color: #1e1e2e; }
+.act-btn.primary:hover { background: #b4a0e8; }
+.act-btn { background: #313244; color: #cdd6f4; }
+.act-btn:hover { background: #45475a; }

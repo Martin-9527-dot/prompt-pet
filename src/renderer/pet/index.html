@@ -1,0 +1,278 @@
+<!-- src/renderer/pet/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="pet-canvas"></canvas>
+  <div id="bubble" class="bubble hidden"></div>
+  <div id="pet-status" class="pet-status hidden"></div>
+  <script>
+    const { SpriteEngine } = require('./sprite-engine.js');
+    const { StateMachine } = require('./state-machine.js');
+    const { BehaviorScheduler } = require('./behavior-scheduler.js');
+    const { ipcRenderer } = require('electron');
+
+    const canvas = document.getElementById('pet-canvas');
+    const engine = new SpriteEngine(canvas);
+    const stateMachine = new StateMachine(engine);
+    const scheduler = new BehaviorScheduler();
+
+    // 默认皮肤和大小
+    let currentSkin = 'pixiu';
+    let currentScale = 2;
+    canvas.width = 48 * currentScale;
+    canvas.height = 48 * currentScale;
+
+    engine.start();
+    stateMachine.start();
+    loadSpritesheetForPet(currentSkin);
+
+    // 👋 欢迎动画序列
+    setTimeout(() => {
+      engine.setState('welcome');
+      setTimeout(() => engine.setState('idle'), 2000);
+    }, 1500);
+
+    // 错误提示监听
+    ipcRenderer.on('app:error', (event, msg) => {
+      engine.setState('sneeze');
+      const bubble = document.getElementById('bubble');
+      if (bubble) {
+        bubble.textContent = '哎呀...' + (msg || '出错了') + '，再试一次？huhu~';
+        bubble.classList.remove('hidden');
+        setTimeout(() => { bubble.classList.add('hidden'); engine.setState('idle'); }, 3000);
+      }
+    });
+
+    // ===== 眼神跟随鼠标 =====
+    const { setLookDirection } = require('./sprite-engine.js');
+
+    document.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = (e.screenX - cx) / 80;  // 归一化到 -1..1
+      const dy = (e.screenY - cy) / 80;
+      setLookDirection(dx, dy);
+    });
+
+    // 读取配置并应用
+    ipcRenderer.invoke('config:get').then(config => {
+      scheduler.start();
+      if (config.pet) {
+        if (config.pet.skin && config.pet.skin !== currentSkin) {
+          currentSkin = config.pet.skin;
+          engine.setPet(currentSkin);
+        }
+        if (config.pet.scale && config.pet.scale !== currentScale) {
+          currentScale = config.pet.scale;
+          engine.setScale(currentScale);
+        }
+      }
+    });
+
+    // 监听主进程发来的配置变更
+    ipcRenderer.on('config:updated', (event, config) => {
+      if (config.pet) {
+        if (config.pet.skin && config.pet.skin !== currentSkin) {
+          currentSkin = config.pet.skin;
+          engine.setPet(currentSkin);
+          loadSpritesheetForPet(currentSkin);
+          // 音效
+          const { playSkinSwitch } = require('../sounds.js');
+          playSkinSwitch();
+          // 皮肤切换弹跳动画
+        }
+        if (config.pet.scale && config.pet.scale !== currentScale) {
+          currentScale = config.pet.scale;
+          engine.setScale(currentScale);
+        }
+      }
+    });
+
+    // ===== 成就粒子效果 =====
+    function spawnParticles() {
+      const container = document.body;
+      const colors = ['#f9e2af', '#fab387', '#f5c2e7', '#a6e3a1', '#89b4fa', '#cba6f7'];
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('div');
+        dot.style.cssText = `
+          position:fixed;width:6px;height:6px;border-radius:3px;
+          background:${colors[i % colors.length]};pointer-events:none;
+          left:${44 + Math.random() * 8}px;top:${30 + Math.random() * 10}px;
+          opacity:1;z-index:999;transition:all ${0.6 + Math.random() * 0.4}s ease-out;
+        `;
+        container.appendChild(dot);
+        requestAnimationFrame(() => {
+          dot.style.transform = `translate(${(Math.random()-0.5)*80}px, ${-40-Math.random()*50}px) scale(0)`;
+          dot.style.opacity = '0';
+        });
+        setTimeout(() => dot.remove(), 1200);
+      }
+    }
+
+    ipcRenderer.on('pet:stateChange', (event, { state }) => {
+      if (state === 'celebrate') {
+        setTimeout(refreshStatus, 2000);
+        spawnParticles();
+      } else if (state === 'sneeze') {
+        engine.setState('sneeze');
+        setTimeout(() => engine.setState('idle'), 2000);
+      } else if (state === 'think') {
+        engine.setState('think');
+      }
+    });
+
+    // 点击宠物：打开对话窗口
+    canvas.addEventListener('click', () => {
+      ipcRenderer.send('window:openChat');
+      stateMachine.onUserInteraction();
+    });
+
+    // 右键喂食
+    canvas.addEventListener('contextmenu', async (e) => {
+      e.preventDefault();
+      const config = await ipcRenderer.invoke('config:get');
+      config.pet = config.pet || {};
+      config.pet.hunger = Math.min(100, (config.pet.hunger || 80) + 20);
+      config.pet.mood = Math.min(100, (config.pet.mood || 80) + 10);
+      config.pet.energy = Math.min(100, (config.pet.energy || 80) + 10);
+      config.pet.lastFed = new Date().toISOString();
+      await ipcRenderer.invoke('config:set', config);
+      const { playFeed } = require('../sounds.js');
+      playFeed();
+      refreshStatus();
+    });
+
+    // 拖拽移动
+    let isDragging = false;
+    let dragStartX, dragStartY;
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      dragStartX = e.screenX;
+      dragStartY = e.screenY;
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (isDragging) {
+        const dx = e.screenX - dragStartX;
+        const dy = e.screenY - dragStartY;
+        dragStartX = e.screenX;
+        dragStartY = e.screenY;
+        ipcRenderer.send('window:movePet', { dx, dy });
+      }
+    });
+    document.addEventListener('mouseup', () => { isDragging = false; });
+
+    ipcRenderer.on('system:wakeUp', () => {
+      stateMachine.wakeUp();
+      scheduler.onWakeUp();
+    });
+
+    // 加载导入宠物的 spritesheet
+    async function loadSpritesheetForPet(petId) {
+      try {
+        const imported = await ipcRenderer.invoke('pet:listImported');
+        const found = imported.find(p => p.id === petId);
+        if (found && found.spritesheetPath) {
+          const img = new Image();
+          img.onload = () => engine.setSpritesheet(img);
+          img.src = 'file:///' + found.spritesheetPath.replace(/\\/g, '/');
+        } else {
+          engine.spritesheetImg = null;
+        }
+      } catch { engine.spritesheetImg = null; }
+    }
+
+    // 主题
+    const { applyTheme } = require('../themes.js');
+    ipcRenderer.invoke('config:get').then(config => applyTheme(config.pet?.theme || 'purple'));
+    ipcRenderer.on('theme:change', (event, id) => applyTheme(id));
+
+    ipcRenderer.on('behavior:setQuiet', (event, quiet) => {
+      scheduler.setQuiet(quiet);
+    });
+
+    // ===== CC Hooks 事件 =====
+    ipcRenderer.on('cc-event', (event, data) => {
+      if (data.state) {
+        stateMachine.onCcEvent(data.state, 2500);
+        const bubble = document.getElementById('bubble');
+        if (bubble && data.bubble) {
+          bubble.textContent = data.bubble;
+          bubble.classList.remove('hidden');
+          setTimeout(() => bubble.classList.add('hidden'), 3000);
+        }
+      }
+    });
+
+    // ===== 悬浮状态栏 =====
+    const statusEl = document.getElementById('pet-status');
+    const LEVEL_THRESHOLDS = [0, 50, 150, 300, 500, 800, 1200, 1800, 2500, 3500, 5000];
+
+    function getLevel(xp) {
+      let lvl = 1;
+      for (let i = 1; i < LEVEL_THRESHOLDS.length; i++) {
+        if (xp >= LEVEL_THRESHOLDS[i]) lvl = i + 1;
+        else break;
+      }
+      return lvl;
+    }
+
+    function getLevelXp(level) {
+      return LEVEL_THRESHOLDS[Math.min(level, LEVEL_THRESHOLDS.length - 1)] || 5000;
+    }
+
+    async function refreshStatus() {
+      try {
+        const progress = await ipcRenderer.invoke('progress:get');
+        if (!progress) return;
+        const lvl = progress.level || 1;
+        const xp = progress.xp || 0;
+        const streak = progress.streak || 0;
+        const currentLvlXp = getLevelXp(lvl - 1);
+        const nextLvlXp = getLevelXp(lvl);
+        const xpPct = nextLvlXp > currentLvlXp
+          ? Math.round((xp - currentLvlXp) / (nextLvlXp - currentLvlXp) * 100)
+          : 100;
+
+        const levelName = progress.levelName || '凡人';
+        const levelIcon = progress.levelIcon || '🧑';
+        const mood = progress.mood != null ? progress.mood : 80;
+        const hunger = progress.hunger != null ? progress.hunger : 80;
+        const energy = progress.energy != null ? progress.energy : 80;
+        const moodEmoji = mood > 70 ? '😊' : mood > 40 ? '😐' : '😢';
+        const hungerEmoji = hunger > 70 ? '🍖' : hunger > 40 ? '🍗' : '🍽️';
+        const energyEmoji = energy > 70 ? '⚡' : energy > 40 ? '🔋' : '💤';
+        statusEl.innerHTML = `
+          <div class="ps-row"><span class="ps-lvl">${levelIcon} ${levelName}</span></div>
+          <div class="ps-row"><span class="ps-streak">🔥${streak}天</span></div>
+          <div class="ps-row" style="gap:4px">
+            <span title="心情">${moodEmoji}</span>
+            <span title="饱腹">${hungerEmoji}</span>
+            <span title="精力">${energyEmoji}</span>
+          </div>
+          <div class="ps-row"><span class="ps-xp">${xp}XP</span></div>
+          <div class="ps-xp-bar"><div class="ps-xp-fill" style="width:${xpPct}%"></div></div>
+        `;
+        statusEl.onclick = () => ipcRenderer.send('window:openCultivation');
+      statusEl.classList.remove('hidden');
+      } catch {
+        statusEl.classList.add('hidden');
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 30000); // 每30秒刷新
+
+    // 优化完成后刷新
+    ipcRenderer.on('pet:stateChange', (event, { state }) => {
+      if (state === 'celebrate') {
+        setTimeout(refreshStatus, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

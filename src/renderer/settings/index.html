@@ -1,0 +1,195 @@
+<!-- src/renderer/settings/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="settings-container">
+    <div id="sidebar">
+      <div class="nav-item active" data-tab="api">🔑 API 配置</div>
+      <div class="nav-item" data-tab="pet">🎭 宠物设置</div>
+      <div class="nav-item" data-tab="platform">🎯 目标平台</div>
+      <div class="nav-item" data-tab="behavior">💬 行为设置</div>
+      <div class="nav-item" data-tab="data">📊 数据管理</div>
+    </div>
+    <div id="content">
+      <!-- Tab: API -->
+      <div class="tab active" id="tab-api">
+        <h3>API 配置</h3>
+        <div class="form-group">
+          <label>AI 引擎</label>
+          <select id="api-engine">
+            <option value="deepseek">DeepSeek（推荐，国内直连）</option>
+            <option value="claude">Claude（需配置代理）</option>
+          </select>
+        </div>
+        <div class="form-group" id="group-deepseek">
+          <label>DeepSeek API Key</label>
+          <input type="password" id="deepseek-key" placeholder="sk-...">
+        </div>
+        <div class="form-group" id="group-claude" style="display:none">
+          <label>Claude API Key</label>
+          <input type="password" id="claude-key" placeholder="sk-ant-api...">
+        </div>
+        <div class="form-group" id="group-proxy" style="display:none">
+          <label>代理地址（Claude 必需）</label>
+          <input type="text" id="claude-proxy" placeholder="http://127.0.0.1:7890">
+        </div>
+        <div class="form-group">
+          <label>模型</label>
+          <select id="api-model">
+            <option value="deepseek-chat">deepseek-chat</option>
+            <option value="deepseek-reasoner">deepseek-reasoner</option>
+          </select>
+        </div>
+        <button id="btn-test" class="btn btn-primary">🔍 测试连接</button>
+        <span id="test-status"></span>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #45475a">
+          <label>🌐 社区服务器地址（模板分享）</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input type="text" id="community-server" placeholder="http://localhost:3456" style="flex:1;background:#313244;color:#cdd6f4;border:1px solid #45475a;padding:5px 10px;border-radius:6px;font-size:12px">
+            <button id="btn-test-community" class="btn btn-secondary" style="white-space:nowrap">🔍 测试连接</button>
+          </div>
+          <span id="community-status" class="hint"></span>
+        </div>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #45475a">
+          <label>💎 激活码（解锁全部功能）</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input type="text" id="license-key" placeholder="PP-XXXX-XXXX-XXXX" style="flex:1;background:#313244;color:#cdd6f4;border:1px solid #45475a;padding:5px 10px;border-radius:6px;font-size:12px">
+            <button id="btn-activate" class="btn btn-primary">激活</button>
+          </div>
+          <span id="license-status" class="hint"></span>
+        </div>
+      </div>
+
+      <!-- Tab: 宠物 -->
+      <div class="tab" id="tab-pet">
+        <h3>宠物设置</h3>
+        <div class="form-group">
+          <button id="btn-import-pet" class="btn btn-primary" style="width:100%;margin-bottom:12px">📦 导入 Petdex 宠物（选 pet.json）</button>
+          <span id="import-status" class="hint"></span>
+        </div>
+        <div class="form-group" style="padding-top:12px;border-top:1px solid #45475a">
+          <label>🔗 Claude Code Hooks 状态</label>
+          <span id="cc-hooks-status" class="hint" style="color:#a6e3a1">✅ 服务运行中 (127.0.0.1:18921)</span>
+        </div>
+        <div class="form-group">
+          <label>🎨 主题配色</label>
+          <select id="pet-theme">
+            <option value="purple">🌙 暗夜紫</option>
+            <option value="mint">🌿 薄荷绿</option>
+            <option value="gold">🌟 暖橙金</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>皮肤</label>
+          <select id="pet-skin">
+            <option value="pixiu">☄️ Pixiu 陨石人</option>
+            <option value="ghost">👾 幽灵</option>
+            <option value="cat">🐱 黑猫</option>
+            <option value="dog">🐕 柴犬</option>
+            <option value="robot">🤖 机器人</option>
+            <option value="bird">🐦 小鸟</option>
+            <option value="panda">🐼 熊猫</option>
+            <option value="slime">🟢 史莱姆</option>
+            <option value="dragon">🐉 小恐龙</option>
+            <option value="ninja">🥷 小忍者</option>
+            <option value="fox">🦊 小狐狸</option>
+            <option value="penguin">🐧 小企鹅</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>大小</label>
+          <select id="pet-scale">
+            <option value="1">1x — 小 (48px)</option>
+            <option value="2" selected>2x — 中 (96px)</option>
+            <option value="3">3x — 大 (144px)</option>
+            <option value="4">4x — 特大 (192px)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>性格</label>
+          <select id="pet-personality">
+            <option value="warm">🌸 暖心型 — 温柔鼓励（免费）</option>
+            <option value="tsundere">😤 傲娇型 — 反差萌（付费解锁）</option>
+            <option value="sarcastic">😏 毒舌型 — 机智吐槽（付费解锁）</option>
+            <option value="mentor">🎓 导师型 — 专业指导（付费解锁）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="pet-autolaunch"> 开机自动启动
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab: 平台 -->
+      <div class="tab" id="tab-platform">
+        <h3>默认优化目标</h3>
+        <div class="form-group">
+          <select id="default-target">
+            <option value="deepseek">DeepSeek</option>
+            <option value="doubao">豆包</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tab: 行为 -->
+      <div class="tab" id="tab-behavior">
+        <h3>主动行为</h3>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="behavior-bubble"> 💡 冒泡推荐提示词
+          </label>
+        </div>
+        <div class="form-group">
+          <label>推荐频率</label>
+          <select id="behavior-interval">
+            <option value="15">高 — 每 15 分钟</option>
+            <option value="20" selected>中 — 每 20 分钟</option>
+            <option value="30">低 — 每 30 分钟</option>
+            <option value="60">极低 — 每 1 小时</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="behavior-sleep"> 😴 自动睡觉（5分钟无操作）
+          </label>
+        </div>
+        <div class="form-group">
+          <label>⌨️ 全局快捷键（任何界面唤出对话窗口）</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="behavior-shortcut" readonly
+                   style="flex:1;background:#313244;color:#cdd6f4;border:1px solid #45475a;padding:5px 10px;border-radius:6px;font-size:13px;cursor:pointer"
+                   placeholder="点击设置快捷键">
+            <button id="btn-record-shortcut" class="btn btn-secondary" style="white-space:nowrap">🎹 录制</button>
+          </div>
+          <span id="shortcut-status" class="hint" style="color:#a6e3a1"></span>
+        </div>
+      </div>
+
+      <!-- Tab: 数据 -->
+      <div class="tab" id="tab-data">
+        <h3>数据管理</h3>
+        <button id="btn-open-templates" class="btn btn-secondary" style="margin-bottom:8px">📦 打开模板包</button>
+        <button id="btn-export" class="btn btn-secondary">📤 导出提示词历史</button>
+        <button id="btn-clear" class="btn btn-danger">🗑 清除所有历史</button>
+        <p class="hint" style="margin-top:16px">数据存储在本地，不会上传到任何服务器。</p>
+      </div>
+    </div>
+
+    <!-- 底部按钮 -->
+    <div id="footer">
+      <button id="btn-save" class="btn btn-primary">💾 保存设置</button>
+      <button id="btn-cancel" class="btn btn-secondary">取消</button>
+    </div>
+  </div>
+  <script src="./settings-ui.js"></script>
+</body>
+</html>

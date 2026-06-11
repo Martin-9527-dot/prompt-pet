@@ -1,0 +1,97 @@
+/* src/renderer/skin-picker/styles.css */
+:root {
+  --bg: #1e1e2e; --surface: #252536; --text: #cdd6f4;
+  --accent: #cba6f7; --border: #363649; --active: #2a2038;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Courier New", "Microsoft YaHei", monospace;
+  background: var(--bg); color: var(--text);
+  overflow-y: auto; user-select: none;
+  max-height: 100vh;
+  animation: pickerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 滚动条美化 */
+body::-webkit-scrollbar { width: 4px; }
+body::-webkit-scrollbar-track { background: transparent; }
+body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@keyframes pickerSlideIn {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+#picker-container {
+  width: 312px; padding: 4px;
+}
+
+#picker-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; font-size: 13px; font-weight: 700;
+  letter-spacing: 2px; color: var(--accent);
+  border-bottom: 2px solid var(--border); margin-bottom: 4px;
+}
+.close-btn {
+  background: none; border: none; color: #6c7086;
+  font-size: 16px; cursor: pointer; padding: 2px 6px;
+}
+.close-btn:hover { color: #f38ba8; }
+
+#skin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px; padding: 6px;
+  overflow-y: auto;
+}
+
+.skin-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 4px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.skin-card:hover {
+  border-color: var(--accent);
+  background: var(--active);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(203,166,247,0.2);
+}
+.skin-card.active {
+  border-color: var(--accent);
+  background: var(--active);
+}
+.skin-card.active::after {
+  content: '✓';
+  position: absolute; top: 4px; right: 6px;
+  font-size: 10px; color: #a6e3a1; font-weight: bold;
+}
+
+.skin-preview {
+  width: 64px; height: 64px;
+  margin: 0 auto 4px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.skin-name {
+  font-size: 11px; color: var(--text);
+  letter-spacing: 1px;
+}
+.skin-emoji {
+  font-size: 14px;
+}
+
+/* 切换动画 */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.skin-card.just-selected {
+  animation: pop 0.3s ease;
+  border-color: #a6e3a1;
+}

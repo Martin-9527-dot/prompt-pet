@@ -1,0 +1,93 @@
+<h2>模板包窗口布局 &amp; 卡片设计</h2>
+<p class="subtitle">窗口 680×520，左列卡片网格 + 分类 Tab + 搜索 + 操作栏</p>
+
+<div class="mockup">
+  <div class="mockup-header">窗口整体结构</div>
+  <div class="mockup-body">
+    <!-- 窗口框架 -->
+    <div style="background:#1e1e2e;border-radius:8px;overflow:hidden;font-size:12px;">
+      <!-- 标题栏 -->
+      <div class="mock-nav" style="background:#313244;padding:8px 14px;display:flex;align-items:center;gap:8px;">
+        <span>📦</span><span style="font-weight:600;">提示词模板包</span>
+        <span style="margin-left:auto;color:#a6adc8;">100条精选</span>
+      </div>
+      <!-- 搜索栏 + 分类Tab -->
+      <div style="padding:10px 14px;border-bottom:1px solid #45475a;">
+        <input class="mock-input" placeholder="🔍 搜索模板..." style="width:100%;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="background:#cba6f7;color:#1e1e2e;padding:2px 8px;border-radius:4px;">全部</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">🏢 职场</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">✍️ 创作</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">💻 编程</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">📚 学习</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">🎨 创意</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">💼 商业</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">🧠 思维</span>
+          <span style="background:#313244;color:#cdd6f4;padding:2px 8px;border-radius:4px;">🎭 角色</span>
+          <span style="margin-left:auto;color:#a6adc8;font-size:11px;padding:2px 4px;">⭐ 收藏</span>
+        </div>
+      </div>
+      <!-- 卡片网格 -->
+      <div style="padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:350px;overflow-y:auto;">
+        <!-- 一张示例卡片 -->
+        <div style="background:#313244;border-radius:8px;padding:10px;border:1px solid #45475a;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <span style="background:#cba6f7;color:#1e1e2e;padding:1px 6px;border-radius:3px;font-size:10px;">🏢 职场办公</span>
+            <span style="color:#f9e2af;font-size:12px;">⭐</span>
+          </div>
+          <div style="color:#cdd6f4;font-weight:600;margin-bottom:4px;font-size:13px;">帮我写一份项目周报</div>
+          <div style="color:#a6adc8;font-size:11px;line-height:1.4;margin-bottom:6px;">包含本周进度、遇到的风险、下周计划和需要的支持，语气专业简洁...</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="background:#cba6f7;color:#1e1e2e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;">🤖 使用</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">📋</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">👁</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">✏️</span>
+            <span style="margin-left:auto;color:#a6adc8;font-size:11px;">📤</span>
+          </div>
+        </div>
+        <!-- 第二张示例卡片 -->
+        <div style="background:#313244;border-radius:8px;padding:10px;border:1px solid #45475a;cursor:pointer;opacity:0.85;">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <span style="background:#8cb6d6;color:#1e1e2e;padding:1px 6px;border-radius:3px;font-size:10px;">💻 编程开发</span>
+            <span style="color:#6c7086;font-size:12px;">☆</span>
+          </div>
+          <div style="color:#cdd6f4;font-weight:600;margin-bottom:4px;font-size:13px;">帮我 Review 这段代码</div>
+          <div style="color:#a6adc8;font-size:11px;line-height:1.4;margin-bottom:6px;">找出潜在的性能问题、安全漏洞和代码风格不符合最佳实践的地方...</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="background:#cba6f7;color:#1e1e2e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;">🤖 使用</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">📋</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">👁</span>
+            <span style="background:transparent;color:#cdd6f4;padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid #45475a;">✏️</span>
+            <span style="margin-left:auto;color:#a6adc8;font-size:11px;">📤</span>
+          </div>
+        </div>
+        <!-- 占位代表其余卡片 -->
+        <div class="placeholder" style="grid-column:1/-1;">... 其余 98 条模板以相同卡片样式展示 ...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:16px;display:flex;gap:16px;">
+  <div style="flex:1;background:#313244;padding:12px;border-radius:8px;">
+    <h4 style="font-size:13px;margin-bottom:6px;">卡片操作说明</h4>
+    <p style="font-size:11px;color:#a6adc8;line-height:1.8;">
+      🤖 <b>使用</b> — 打开聊天窗口并预填模板文本<br>
+      📋 <b>复制</b> — 复制模板到剪贴板<br>
+      👁 <b>预览</b> — 弹窗/展开查看完整模板<br>
+      ✏️ <b>编辑</b> — 编辑模板并保存自定义版本<br>
+      ⭐ <b>收藏</b> — 加入收藏列表，可通过 Tab 筛选<br>
+      📤 <b>导出</b> — 导出选中模板为 JSON/Markdown
+    </p>
+  </div>
+  <div style="flex:1;background:#313244;padding:12px;border-radius:8px;">
+    <h4 style="font-size:13px;margin-bottom:6px;">窗口规格</h4>
+    <p style="font-size:11px;color:#a6adc8;line-height:1.8;">
+      尺寸：680 × 520（可调整大小）<br>
+      打开方式：托盘菜单 + 设置页入口<br>
+      顶部：搜索框 + 分类 Tab（含收藏筛选）<br>
+      主体：2 列卡片网格，可滚动<br>
+      配色：沿用 Catppuccin Mocha 主题
+    </p>
+  </div>
+</div>

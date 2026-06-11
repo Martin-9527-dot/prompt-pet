@@ -1,0 +1,61 @@
+/* src/renderer/history/styles.css */
+:root {
+  --bg: #1e1e2e; --surface: #313244; --text: #cdd6f4;
+  --accent: #cba6f7; --border: #45475a; --danger: #f38ba8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; overflow: hidden;
+}
+#history-container { display: flex; flex-direction: column; height: 100vh; }
+#header {
+  padding: 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px;
+}
+#header h2 { font-size: 16px; flex-shrink: 0; }
+#search-input {
+  flex: 1; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); padding: 6px 12px;
+  border-radius: 6px; font-size: 13px;
+}
+#search-input:focus { outline: none; border-color: var(--accent); }
+#history-list { flex: 1; overflow-y: auto; padding: 8px; }
+.history-item {
+  background: var(--surface); padding: 12px; border-radius: 8px;
+  margin-bottom: 8px; cursor: pointer;
+}
+.history-item:hover { border: 1px solid var(--accent); }
+.history-item .meta {
+  display: flex; gap: 8px; align-items: center;
+  font-size: 11px; color: #a6adc8; margin-bottom: 6px;
+}
+.history-item .meta .platform { background: var(--accent); color: #1e1e2e; padding: 1px 6px; border-radius: 4px; }
+.history-item .user-input {
+  font-size: 12px; color: #a6adc8; margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 450px;
+}
+.history-item .optimized {
+  font-size: 12px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 450px;
+}
+.history-item .actions { margin-top: 8px; display: flex; gap: 6px; }
+.empty-state { text-align: center; padding: 40px; color: #6c7086; }
+.empty-state small { font-size: 12px; }
+.btn {
+  padding: 3px 10px; border-radius: 4px; font-size: 11px; cursor: pointer;
+  border: 1px solid var(--border); background: transparent; color: var(--text);
+}
+.btn:hover { background: var(--surface); }
+.ask-btn { background: var(--accent); color: #1e1e2e; border-color: var(--accent); }
+.ask-btn:hover { background: #b4a0e8; }
+.btn-fav { color: #f9e2af; border-color: #f9e2af; }
+.detail-view {
+  padding: 16px; background: var(--surface); border-radius: 8px;
+}
+.detail-view .prompt-text {
+  background: #11111b; padding: 12px; border-radius: 6px;
+  font-size: 13px; line-height: 1.7; white-space: pre-wrap; margin-top: 8px;
+}
+.back-btn { margin-bottom: 12px; }

@@ -1,0 +1,39 @@
+/* src/renderer/stats/styles.css */
+:root {
+  --bg: #1e1e2e; --surface: #313244; --text: #cdd6f4;
+  --accent: #cba6f7; --border: #45475a; --success: #a6e3a1;
+  --warning: #f9e2af; --info: #89b4fa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; overflow: hidden;
+}
+#stats-container { padding: 20px; height: 100vh; overflow-y: auto; }
+#header { margin-bottom: 20px; }
+#header h2 { font-size: 18px; }
+.subtitle { font-size: 12px; color: #6c7086; }
+#metrics { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.metric-card {
+  background: var(--surface); padding: 16px; border-radius: 10px; text-align: center;
+}
+.metric-value { font-size: 28px; font-weight: bold; color: var(--accent); }
+.metric-label { font-size: 11px; color: #a6adc8; margin-top: 4px; }
+#detail { background: var(--surface); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+.detail-row {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.detail-row:last-child { border: none; }
+.detail-row span:last-child { font-weight: 600; }
+#cases h3 { font-size: 14px; margin-bottom: 12px; }
+.case-card {
+  background: var(--surface); padding: 14px; border-radius: 10px;
+  margin-bottom: 10px; font-size: 13px; line-height: 1.7;
+}
+.case-card .case-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.case-card .case-avatar { font-size: 24px; }
+.case-card .case-name { font-weight: 600; font-size: 14px; }
+.case-card .case-quote { color: #a6adc8; font-size: 12px; }
+.case-card .case-stats { font-size: 11px; color: #6c7086; margin-top: 6px; }

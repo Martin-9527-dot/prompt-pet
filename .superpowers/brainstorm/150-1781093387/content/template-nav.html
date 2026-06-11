@@ -1,0 +1,29 @@
+<h2>模板包应该放在哪里？</h2>
+<p class="subtitle">100 条精选模板需要合理的入口位置，方便用户发现和使用</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>独立窗口（推荐）</h3>
+      <p>像"历史记录"一样，新建一个独立 BrowserWindow，从托盘菜单和宠物右键菜单打开。</p>
+      <p style="color:#a6adc8;font-size:12px">优点：空间充足，可承载分类浏览、搜索、预览等完整功能。与设置/历史平级，入口清晰。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>设置页新增 Tab</h3>
+      <p>在现有设置窗口的左侧导航增加「模板包」Tab，复用设置窗口。</p>
+      <p style="color:#a6adc8;font-size:12px">优点：改动小，开发快。缺点：设置窗口 520×480 空间有限，展示 100 条模板较拥挤。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>聊天窗口嵌入</h3>
+      <p>在聊天窗口左侧或底部增加模板面板，边浏览边使用。</p>
+      <p style="color:#a6adc8;font-size:12px">优点：使用路径最短，选模板→立即优化。缺点：聊天窗口结构改动较大。</p>
+    </div>
+  </div>
+</div>

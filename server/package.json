@@ -1,0 +1,15 @@
+{
+  "name": "prompt-pet-server",
+  "version": "0.1.0",
+  "description": "提示词宠物社区模板服务",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "init-db": "node init-db.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "better-sqlite3": "^11.0.0",
+    "cors": "^2.8.5"
+  }
+}

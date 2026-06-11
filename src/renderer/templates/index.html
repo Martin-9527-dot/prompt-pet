@@ -1,0 +1,64 @@
+<!-- src/renderer/templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="templates-container">
+    <!-- 标题栏 -->
+    <div id="titlebar">
+      <span class="titlebar-icon">📦</span>
+      <span class="titlebar-text">提示词模板包</span>
+      <span class="titlebar-count">100条精选</span>
+    </div>
+
+    <!-- 搜索栏 -->
+    <div id="search-bar">
+      <input type="text" id="search-input" placeholder="🔍 搜索模板...（按标题、内容、标签匹配）">
+    </div>
+
+    <!-- 分类 Tab -->
+    <div id="category-tabs">
+      <!-- JS 动态生成 -->
+    </div>
+
+    <!-- 卡片网格 -->
+    <div id="cards-grid">
+      <!-- JS 动态生成 -->
+    </div>
+
+    <!-- 状态栏 -->
+    <div id="statusbar">
+      <span id="status-count">共 100 条模板</span>
+      <span id="status-filter"></span>
+    </div>
+  </div>
+
+  <!-- 预览/编辑弹窗 (隐藏) -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-content">
+      <div id="modal-header">
+        <span id="modal-category"></span>
+        <span id="modal-title"></span>
+        <button id="modal-close">✕</button>
+      </div>
+      <div id="modal-body">
+        <div id="modal-text"></div>
+        <textarea id="modal-textarea" class="hidden"></textarea>
+      </div>
+      <div id="modal-footer">
+        <button id="modal-use" class="btn btn-primary">🤖 使用</button>
+        <button id="modal-copy" class="btn btn-secondary">📋 复制</button>
+        <button id="modal-edit" class="btn btn-secondary">✏️ 编辑</button>
+        <button id="modal-save" class="btn btn-primary hidden">💾 保存</button>
+        <button id="modal-cancel-edit" class="btn btn-secondary hidden">取消</button>
+        <button id="modal-close-btn" class="btn btn-secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./templates-ui.js"></script>
+</body>
+</html>

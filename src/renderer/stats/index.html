@@ -1,0 +1,60 @@
+<!-- src/renderer/stats/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="stats-container">
+    <div id="header">
+      <h2>📊 使用统计</h2>
+      <button id="btn-report" style="margin-left:auto;background:#cba6f7;color:#1e1e2e;border:none;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">📋 生成我的报告</button>
+    </div>
+
+    <div id="metrics">
+      <div class="metric-card">
+        <div class="metric-value" id="stat-count">--</div>
+        <div class="metric-label">优化次数</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="stat-improvement">--</div>
+        <div class="metric-label">质量提升</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="stat-time">--</div>
+        <div class="metric-label">预估节省时间</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" id="stat-proficiency">--</div>
+        <div class="metric-label">提示词熟练度</div>
+      </div>
+    </div>
+
+    <div id="detail">
+      <div class="detail-row">
+        <span>优化前平均分</span>
+        <span id="stat-before-avg">--</span>
+      </div>
+      <div class="detail-row">
+        <span>优化后平均分</span>
+        <span id="stat-after-avg">--</span>
+      </div>
+      <div class="detail-row">
+        <span>总优化历史</span>
+        <span id="stat-total">--</span>
+      </div>
+      <div class="detail-row">
+        <span>最常用平台</span>
+        <span id="stat-top-platform">--</span>
+      </div>
+    </div>
+
+    <div id="cases">
+      <h3>🏆 用户故事</h3>
+      <div id="case-list"></div>
+    </div>
+  </div>
+  <script src="./stats-ui.js"></script>
+</body>
+</html>

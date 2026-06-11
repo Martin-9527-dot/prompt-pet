@@ -1,0 +1,78 @@
+<!-- src/renderer/report/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="report-container">
+    <div id="report-card">
+      <!-- 头部 -->
+      <div class="report-header">
+        <div class="report-year">📊 我的 AI 使用报告</div>
+        <div class="report-date" id="report-date"></div>
+      </div>
+
+      <!-- 大数字 -->
+      <div class="report-bignum">
+        <div class="bignum-item">
+          <div class="bignum-value" id="r-total">--</div>
+          <div class="bignum-label">累计优化</div>
+        </div>
+        <div class="bignum-item">
+          <div class="bignum-value" id="r-streak">--</div>
+          <div class="bignum-label">连续天数</div>
+        </div>
+        <div class="bignum-item">
+          <div class="bignum-value" id="r-hours">--</div>
+          <div class="bignum-label">节省时间</div>
+        </div>
+        <div class="bignum-item">
+          <div class="bignum-value" id="r-rank">--</div>
+          <div class="bignum-label">用户排名</div>
+        </div>
+      </div>
+
+      <!-- 风格标签 -->
+      <div class="report-section">
+        <div class="section-title">🎯 你的提示词风格</div>
+        <div class="style-tags" id="r-tags"></div>
+      </div>
+
+      <!-- 平台分布 -->
+      <div class="report-section">
+        <div class="section-title">🌐 最常用平台</div>
+        <div class="platform-bars" id="r-platforms"></div>
+      </div>
+
+      <!-- 场景分布 -->
+      <div class="report-section">
+        <div class="section-title">📂 高频场景</div>
+        <div class="scene-list" id="r-scenes"></div>
+      </div>
+
+      <!-- 等级 -->
+      <div class="report-level" id="r-level-section">
+        <div class="level-icon" id="r-level-icon">⭐</div>
+        <div class="level-text">
+          <span class="level-name" id="r-level-name">提示词新手</span>
+          <span class="level-sub" id="r-level-sub"></span>
+        </div>
+      </div>
+
+      <!-- 底部 -->
+      <div class="report-footer">
+        <span>🐱 提示词宠物 — 你的 AI 伙伴</span>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div id="report-actions">
+      <button id="btn-copy" class="act-btn primary">📋 复制文字版</button>
+      <button id="btn-close" class="act-btn">关闭</button>
+    </div>
+  </div>
+  <script src="./report-ui.js"></script>
+</body>
+</html>

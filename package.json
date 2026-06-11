@@ -1,0 +1,45 @@
+{
+  "name": "prompt-pet",
+  "version": "1.0.0",
+  "description": "智能桌面宠物 — AI 提示词助手",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/dev-server.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "test": "node --test tests/",
+    "test:api": "node -e \"const {callAI}=require('./src/main/api-client');callAI({api:{engine:'deepseek',deepseekKey:'test'}},[{role:'user',content:'hi'}]).then(r=>console.log('OK:',r.substring(0,50))).catch(e=>console.log('Expected error:',e.message))\""
+  },
+  "devDependencies": {
+    "electron": "^32.3.0",
+    "electron-builder": "^25.0.0",
+    "electron-updater": "^6.3.0"
+  },
+  "build": {
+    "appId": "com.promptpet.app",
+    "publish": {
+      "provider": "github",
+      "owner": "Martin-9527-dot",
+      "repo": "prompt-pet"
+    },
+    "productName": "提示词宠物",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico",
+      "sign": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ]
+  }
+}

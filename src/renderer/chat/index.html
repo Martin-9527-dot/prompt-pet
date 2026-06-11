@@ -1,0 +1,127 @@
+<!-- src/renderer/chat/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="chat-container">
+    <!-- 标题栏 (可拖拽) -->
+    <div id="titlebar">
+      <span class="titlebar-icon">👾</span>
+      <span class="titlebar-text">提示词宠物</span>
+      <div class="titlebar-actions">
+        <button id="btn-minimize" class="titlebar-btn" title="最小化">─</button>
+        <button id="btn-close" class="titlebar-btn" title="关闭">✕</button>
+      </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <div id="navbar">
+      <button class="nav-btn" data-action="settings" title="设置">⚙️</button>
+      <button class="nav-btn" data-action="skins" title="皮肤">🎭</button>
+      <button class="nav-btn" data-action="history" title="提示词历史">📋</button>
+      <button class="nav-btn" data-action="stats" title="使用统计">📊</button>
+      <button class="nav-btn" data-action="templates" title="模板包">📦</button>
+      <button class="nav-btn" data-action="cultivation" title="修仙之路">☄️</button>
+      <button class="nav-btn" data-action="report" title="我的报告">📋</button>
+    </div>
+
+    <!-- 修炼等级条 -->
+    <div id="cultivation-bar">
+      <span id="cult-icon">🧑</span>
+      <span id="cult-name">凡人</span>
+      <span id="cult-lvl">Lv.1</span>
+      <div id="cult-xp-bar"><div id="cult-xp-fill"></div></div>
+      <span id="cult-xp-text">0 XP</span>
+    </div>
+
+    <!-- 消息区域 -->
+    <div id="messages">
+      <div class="message pet-msg">
+        <div class="msg-avatar">👾</div>
+        <div class="msg-bubble">
+          嘿！告诉我你想让 AI 做什么，我帮你把提示词优化得更精准！
+          <br><small>支持 DeepSeek / 豆包 / ChatGPT / Claude</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- 首次设置向导 -->
+    <div id="setup-wizard" class="hidden">
+      <div id="wizard-overlay"></div>
+      <div id="wizard-card">
+        <div class="wiz-step active" data-step="1">
+          <h2>☄️ 欢迎！我是 Pixiu</h2>
+          <p>一个诞生于代码错误、致力于帮你写出更优AI提示词的像素陨石人。</p>
+          <p>开始前，需要先配置 AI 引擎。</p>
+          <button class="wiz-btn primary" data-action="next">开始配置 →</button>
+        </div>
+        <div class="wiz-step" data-step="2">
+          <h2>🔑 选择 AI 引擎</h2>
+          <select id="wiz-engine">
+            <option value="deepseek">DeepSeek（推荐，国内直连）</option>
+            <option value="claude">Claude（需代理）</option>
+          </select>
+          <input type="password" id="wiz-key" placeholder="输入 API Key...">
+          <div class="wiz-buttons">
+            <button class="wiz-btn" data-action="prev">← 上一步</button>
+            <button class="wiz-btn primary" data-action="test">🔍 测试连接</button>
+          </div>
+          <span id="wiz-test-status"></span>
+        </div>
+        <div class="wiz-step" data-step="3">
+          <h2>🎉 一切就绪！</h2>
+          <p id="wiz-done-text">DeepSeek 连接成功 ✅</p>
+          <p>现在你可以：</p>
+          <ul>
+            <li>在输入框里用大白话描述需求</li>
+            <li>按 <b>Ctrl+Alt+P</b> 任何界面唤出我</li>
+            <li>试试导航栏的各种功能</li>
+          </ul>
+          <button class="wiz-btn primary" data-action="finish">🚀 开始使用</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 引导模式对话区 -->
+    <div id="guided-conversation" class="hidden"></div>
+
+    <!-- 输入区域 -->
+    <div id="input-area">
+      <div id="platform-selector">
+        <label>🎯 优化目标：</label>
+        <select id="target-platform">
+          <option value="deepseek">DeepSeek</option>
+          <option value="doubao">豆包</option>
+          <option value="chatgpt">ChatGPT</option>
+          <option value="claude">Claude</option>
+        </select>
+        <label style="margin-left:12px">🔧 策略：</label>
+        <select id="optimize-strategy">
+          <option value="general">🤖 通用优化</option>
+          <option value="code">💻 代码生成</option>
+          <option value="writing">✍️ 写作润色</option>
+          <option value="translation">🌐 翻译优化</option>
+          <option value="analysis">🧠 分析推理</option>
+          <option value="creative">🎨 创意生成</option>
+          <option value="presentation">📊 演示汇报</option>
+          <option value="research">🔍 研究调研</option>
+        </select>
+        <label style="margin-left:12px">模式：</label>
+        <select id="chat-mode">
+          <option value="simple">⚡ 简单</option>
+          <option value="guided">🎯 引导</option>
+        </select>
+      </div>
+      <div id="input-row">
+        <textarea id="user-input" placeholder="用大白话描述你的需求，比如：&#10;&quot;帮我写一封给客户老张的催款邮件，他欠了3个月&quot;" rows="3"></textarea>
+        <button id="btn-optimize">✨ 优化提示词</button>
+      </div>
+    </div>
+  </div>
+  <script src="./chat-ui.js"></script>
+</body>
+</html>
