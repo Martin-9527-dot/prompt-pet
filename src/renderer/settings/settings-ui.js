@@ -274,11 +274,24 @@ document.getElementById('btn-activate').addEventListener('click', async () => {
 async function loadLicenseStatus() {
   const license = await ipcRenderer.invoke('license:check');
   const statusEl = document.getElementById('license-status');
+  const pricingCard = document.getElementById('pricing-card');
+
   if (license.activated) {
-    statusEl.textContent = `✅ 已激活 (${license.type})`;
+    statusEl.textContent = '✅ 已激活 · 全部功能已解锁';
     statusEl.style.color = '#a6e3a1';
     document.getElementById('license-key').style.display = 'none';
     document.getElementById('btn-activate').style.display = 'none';
+    if (pricingCard) {
+      pricingCard.style.borderColor = '#a6e3a1';
+      pricingCard.querySelector('div').textContent = '🎉 已激活';
+    }
+  } else if (license.isTrial) {
+    statusEl.textContent = '🎁 首日免费试用中 · 全部功能可用';
+    statusEl.style.color = '#f9e2af';
+  } else {
+    const rem = license.dailyRemaining > 0 ? license.dailyRemaining : 0;
+    statusEl.textContent = `🆓 免费版 · 今日剩余 ${rem} 次提问`;
+    statusEl.style.color = '#a6adc8';
   }
 }
 loadLicenseStatus();

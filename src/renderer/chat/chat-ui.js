@@ -4,6 +4,62 @@ const { getPhrase, getPersonality } = require('../pet/personalities.js');
 const { playOptimizeDone, playLevelUp, playAchievement, playXpGain } = require('../sounds.js');
 const { applyTheme } = require('../themes.js');
 
+// ===== 免费/付费状态 =====
+let licenseStatus = null;
+
+async function loadLicenseStatus() {
+  try {
+    licenseStatus = await ipcRenderer.invoke('license:status');
+    updateLimitBar();
+  } catch {
+    licenseStatus = null;
+    updateLimitBar();
+  }
+}
+
+function updateLimitBar() {
+  const bar = document.getElementById('limit-bar');
+  const text = document.getElementById('limit-text');
+  const upgrade = document.getElementById('limit-upgrade');
+
+  if (!licenseStatus) {
+    bar.className = 'limit-bar';
+    text.textContent = '💬 加载中...';
+    upgrade.style.display = 'none';
+    return;
+  }
+
+  if (licenseStatus.activated) {
+    // 已激活付费版
+    bar.className = 'limit-bar paid';
+    text.innerHTML = '💎 <strong>已激活</strong> · 无限使用';
+    upgrade.style.display = 'none';
+  } else if (licenseStatus.isTrial) {
+    // 首日试用
+    bar.className = 'limit-bar trial';
+    text.innerHTML = '🎁 <strong>首日免费试用</strong> · 无限提问';
+    upgrade.style.display = 'none';
+  } else {
+    // 免费版
+    const remaining = licenseStatus.dailyRemaining;
+    if (remaining > 0) {
+      bar.className = 'limit-bar free';
+      text.innerHTML = `💬 今日剩余 <strong>${remaining}</strong> 次免费提问`;
+      upgrade.style.display = 'inline';
+    } else {
+      bar.className = 'limit-bar exhausted';
+      text.innerHTML = '⏰ 今日免费次数已用完（5/5）· 明天自动重置';
+      upgrade.style.display = 'inline';
+    }
+  }
+}
+
+// 升级按钮点击
+document.getElementById('limit-upgrade').addEventListener('click', () => {
+  ipcRenderer.send('settings:switchTab', { tab: 'api' });
+  ipcRenderer.send('window:openSettings');
+});
+
 // 主题初始化
 ipcRenderer.invoke('config:get').then(config => {
   applyTheme(config.pet?.theme || 'purple');
@@ -90,6 +146,7 @@ async function loadPersonality() {
   }
 }
 loadPersonality();
+loadLicenseStatus();
 
 // 监听配置更新
 ipcRenderer.on('config:updated', () => {
@@ -248,6 +305,12 @@ ipcRenderer.on('chat:prefill', (event, { text, targetPlatform: tp }) => {
 });
 
 async function handleSimpleMode(input, platform, strategy) {
+  // 检查每日限制
+  if (licenseStatus && !licenseStatus.activated && !licenseStatus.isTrial && licenseStatus.dailyRemaining <= 0) {
+    addMessage('pet', '⏰ 今日免费次数已用完（5次/天）。明天自动重置，或 💎 ¥19.9 解锁无限使用。');
+    return;
+  }
+
   lastOriginalInput = input;
   addMessage('user', input);
   userInput.value = '';
@@ -264,8 +327,22 @@ async function handleSimpleMode(input, platform, strategy) {
       optimizeStrategy: strategy
     });
 
+    // 检查是否被主进程拦截
+    if (result.error === 'DAILY_LIMIT_REACHED') {
+      addMessage('pet', `⏰ ${result.message}。明天自动重置，或 💎 ¥19.9 解锁无限使用。`);
+      btnOptimize.disabled = false;
+      btnOptimize.textContent = '✨ 优化提示词';
+      return;
+    }
+
     showResult(result);
     ipcRenderer.send('pet:stateChange', { state: 'celebrate' });
+
+    // 更新限制状态
+    if (result.licenseStatus) {
+      licenseStatus = result.licenseStatus;
+      updateLimitBar();
+    }
 
     // 修炼进度 + XP 飘字
     playOptimizeDone();
@@ -317,6 +394,12 @@ async function handleSimpleMode(input, platform, strategy) {
 }
 
 async function handleGuidedMode(input, platform, strategy) {
+  // 检查每日限制
+  if (licenseStatus && !licenseStatus.activated && !licenseStatus.isTrial && licenseStatus.dailyRemaining <= 0) {
+    addMessage('pet', '⏰ 今日免费次数已用完（5次/天）。明天自动重置，或 💎 ¥19.9 解锁无限使用。');
+    return;
+  }
+
   addMessage('user', input);
   userInput.value = '';
 

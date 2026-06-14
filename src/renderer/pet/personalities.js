@@ -19,7 +19,7 @@ const PERSONALITIES = [
     id: 'tsundere',
     name: '傲娇型',
     emoji: '😤',
-    locked: true,
+    locked: false,
     phrases: {
       optimizeDone: '哼...帮你改好了。下次自己学着点~不过这次做得还不错。',
       bubbleTip: '喂...看到一条不错的提示词，顺便告诉你。才不是特意给你找的！',
@@ -34,7 +34,7 @@ const PERSONALITIES = [
     id: 'sarcastic',
     name: '毒舌型',
     emoji: '😏',
-    locked: true,
+    locked: false,
     phrases: {
       optimizeDone: '拯救完毕。你原本的提示词 AI 看了都摇头。现在这个能用了，不用谢。',
       bubbleTip: '又发现一条好用的模板。你欠我的咖啡越攒越多了 ☕',
@@ -49,7 +49,7 @@ const PERSONALITIES = [
     id: 'mentor',
     name: '导师型',
     emoji: '🎓',
-    locked: true,
+    locked: false,
     phrases: {
       optimizeDone: '优化完成。注意我加了角色设定和输出格式——这是提升提示词质量的两个关键。建议你回顾一下优化前后的区别。',
       bubbleTip: '📊 推荐：根据你的使用记录，这个模板在你的高频场景中效果很好。',

@@ -12,6 +12,53 @@ const { getDailyChallenge, completeChallenge } = require('./challenges');
 const { importFromDirectory, listImportedPets, removeImportedPet } = require('./pet-importer');
 const { getTemplates: getCommunityTemplates, submitTemplate, incrementUse, incrementStar, healthCheck } = require('./community-client');
 
+// ===== 免费/付费限制逻辑 =====
+const FREE_DAILY_LIMIT = 5;
+const FREE_CATEGORY_LIMIT = 5;
+const PAID_PRICE = '19.9';
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function isLicensed(config) {
+  return !!(config.license && config.license.activated);
+}
+
+function isInTrial(config) {
+  if (!config.firstUseTimestamp) return true; // 从未使用过 = 视为试用
+  const elapsed = Date.now() - config.firstUseTimestamp;
+  return elapsed < 24 * 60 * 60 * 1000; // 24 小时内
+}
+
+function getTodayQuestionCount(config) {
+  const history = readJSON('history.json');
+  const today = getToday();
+  return history.filter(h => h.createdAt && h.createdAt.slice(0, 10) === today).length;
+}
+
+function getLicenseStatus(config) {
+  const licensed = isLicensed(config);
+  const trial = !licensed && isInTrial(config);
+  const todayUsed = getTodayQuestionCount(config);
+  const dailyLimit = (licensed || trial) ? Infinity : FREE_DAILY_LIMIT;
+  const dailyRemaining = Math.max(0, dailyLimit - todayUsed);
+
+  return {
+    activated: licensed,
+    type: config.license?.type || 'free',
+    isTrial: trial,
+    trialEndsAt: config.firstUseTimestamp ? new Date(config.firstUseTimestamp + 24 * 60 * 60 * 1000).toISOString() : null,
+    trialRemainingMs: config.firstUseTimestamp ? Math.max(0, config.firstUseTimestamp + 24 * 60 * 60 * 1000 - Date.now()) : 0,
+    dailyLimit: dailyLimit === Infinity ? -1 : dailyLimit,
+    dailyUsed: todayUsed,
+    dailyRemaining: dailyRemaining === Infinity ? -1 : dailyRemaining,
+    categoryLimit: (licensed || trial) ? -1 : FREE_CATEGORY_LIMIT,
+    usedCategories: config.usedTemplateCategories || [],
+    price: PAID_PRICE
+  };
+}
+
 const PLATFORM_PROMPTS = {
   deepseek: 'DeepSeek 偏好结构化的 Markdown 格式指令，步骤拆解清晰。请用中文输出，采用分步结构。',
   doubao: '豆包（字节跳动AI）偏好自然的中文对话风格，适合角色扮演式提示词。请用亲切自然的中文。',
@@ -61,11 +108,12 @@ function registerIpcHandlers() {
   // License
   ipcMain.handle('license:check', async () => {
     const config = readJSON('config.json');
-    return {
-      activated: config.license?.activated || false,
-      type: config.license?.type || 'free',
-      expiresAt: config.license?.expiresAt || null
-    };
+    return getLicenseStatus(config);
+  });
+
+  ipcMain.handle('license:status', async () => {
+    const config = readJSON('config.json');
+    return getLicenseStatus(config);
   });
 
   ipcMain.handle('license:activate', async (event, key) => {
@@ -369,6 +417,33 @@ function registerIpcHandlers() {
   });
 
   // Templates pack
+  ipcMain.handle('templates:canUseCategory', async (event, category) => {
+    const config = readJSON('config.json');
+    const status = getLicenseStatus(config);
+    if (status.categoryLimit < 0) return { ok: true }; // 无限
+    const used = config.usedTemplateCategories || [];
+    if (used.includes(category)) return { ok: true }; // 已用过此分类
+    if (used.length >= FREE_CATEGORY_LIMIT) {
+      return {
+        ok: false,
+        error: 'CATEGORY_LIMIT_REACHED',
+        message: `免费版最多使用 ${FREE_CATEGORY_LIMIT} 个不同分类的模板`,
+        licenseStatus: status
+      };
+    }
+    return { ok: true };
+  });
+
+  ipcMain.handle('templates:markCategoryUsed', async (event, category) => {
+    const config = readJSON('config.json');
+    if (!config.usedTemplateCategories) config.usedTemplateCategories = [];
+    if (!config.usedTemplateCategories.includes(category)) {
+      config.usedTemplateCategories.push(category);
+      writeJSON('config.json', config);
+    }
+    return { ok: true, usedCategories: config.usedTemplateCategories };
+  });
+
   ipcMain.handle('templates:list', async () => {
     const templates = getTemplates();
     const favs = getFavorites();
@@ -430,6 +505,23 @@ function registerIpcHandlers() {
   // Prompt optimization
   ipcMain.handle('prompt:optimize', async (event, { userInput, mode, targetPlatform, optimizeStrategy, conversation }) => {
     const config = readJSON('config.json');
+
+    // 每日限制检查
+    const licenseStatus = getLicenseStatus(config);
+    if (licenseStatus.dailyRemaining === 0 && licenseStatus.dailyLimit > 0) {
+      return {
+        error: 'DAILY_LIMIT_REACHED',
+        message: `今日免费次数已用完（${FREE_DAILY_LIMIT}/天）`,
+        licenseStatus
+      };
+    }
+
+    // 首次使用，记录时间戳
+    if (!config.firstUseTimestamp) {
+      config.firstUseTimestamp = Date.now();
+      writeJSON('config.json', config);
+    }
+
     const platform = targetPlatform || config.platform?.defaultTarget || 'deepseek';
     const strategy = optimizeStrategy || 'general';
 
@@ -495,6 +587,7 @@ ${mode === 'guided' && conversation ? `之前的对话记录: ${JSON.stringify(c
       return {
         optimizedPrompt,
         targetPlatform: platform,
+        licenseStatus: getLicenseStatus(config),
         progress: {
           newAchievements: (newAchievements || []).map(a => ({ id: a.id, name: a.name, desc: a.desc, icon: a.icon })),
           leveledUp, levelUpTo, streak: config.progress.streak, xp: config.progress.xp, level: config.progress.level,

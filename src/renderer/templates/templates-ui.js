@@ -1,6 +1,45 @@
 // src/renderer/templates/templates-ui.js
 const { ipcRenderer } = require('electron');
 
+// ===== 免费/付费状态 =====
+let licenseStatus = null;
+async function loadLicenseStatus() {
+  try {
+    licenseStatus = await ipcRenderer.invoke('license:status');
+    updateLimitNotice();
+  } catch { licenseStatus = null; }
+}
+
+function updateLimitNotice() {
+  const notice = document.getElementById('template-limit-notice');
+  if (!notice) return;
+  if (!licenseStatus || licenseStatus.activated) {
+    notice.style.display = 'none';
+  } else if (licenseStatus.isTrial) {
+    notice.style.display = 'block';
+    notice.innerHTML = '🎁 <strong>首日免费试用</strong> · 全部模板可用';
+    notice.style.background = '#2a2a1a';
+    notice.style.borderColor = '#f9e2af';
+    notice.style.color = '#f9e2af';
+  } else {
+    const used = licenseStatus.usedCategories?.length || 0;
+    const limit = licenseStatus.categoryLimit;
+    notice.style.display = 'block';
+    notice.innerHTML = `📦 免费版：可选 <strong>${limit}</strong> 个不同分类（已选 ${used}/${limit}）· <span style="color:#cba6f7;cursor:pointer" id="notice-upgrade">💎 升级解锁全部 →</span>`;
+    notice.style.background = '#2a2a3a';
+    notice.style.borderColor = '#45475a';
+    notice.style.color = '#a6adc8';
+    // 绑定升级点击
+    setTimeout(() => {
+      const el = document.getElementById('notice-upgrade');
+      if (el) el.addEventListener('click', () => {
+        ipcRenderer.send('settings:switchTab', { tab: 'api' });
+        ipcRenderer.send('window:openSettings');
+      });
+    }, 50);
+  }
+}
+
 const searchInput = document.getElementById('search-input');
 const categoryTabs = document.getElementById('category-tabs');
 const cardsGrid = document.getElementById('cards-grid');
@@ -175,12 +214,25 @@ async function toggleFavorite(id) {
   renderCards();
 }
 
-function useTemplate(id) {
+async function useTemplate(id) {
   const tpl = allTemplates.find(t => t.id === id);
-  if (tpl) {
-    const text = tpl.customText || tpl.text;
-    ipcRenderer.send('chat:openWithPrompt', { text: text, targetPlatform: 'deepseek' });
+  if (!tpl) return;
+
+  // 检查分类权限
+  if (licenseStatus && !licenseStatus.activated && !licenseStatus.isTrial) {
+    const result = await ipcRenderer.invoke('templates:canUseCategory', tpl.category);
+    if (!result.ok) {
+      alert(result.message + '\n\n💎 ¥19.9 一次性买断，解锁全部 130+ 模板。');
+      return;
+    }
   }
+
+  const text = tpl.customText || tpl.text;
+  // 标记分类已使用
+  await ipcRenderer.invoke('templates:markCategoryUsed', tpl.category);
+  // 刷新状态
+  await loadLicenseStatus();
+  ipcRenderer.send('chat:openWithPrompt', { text: text, targetPlatform: 'deepseek' });
 }
 
 function copyTemplate(id) {
@@ -305,3 +357,4 @@ function escapeHtml(str) {
 }
 
 loadData();
+loadLicenseStatus();

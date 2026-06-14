@@ -57,12 +57,22 @@
         </div>
 
         <div style="margin-top:20px;padding-top:16px;border-top:1px solid #45475a">
-          <label>💎 激活码（解锁全部功能）</label>
-          <div style="display:flex;gap:8px;margin-top:6px">
-            <input type="text" id="license-key" placeholder="PP-XXXX-XXXX-XXXX" style="flex:1;background:#313244;color:#cdd6f4;border:1px solid #45475a;padding:5px 10px;border-radius:6px;font-size:12px">
-            <button id="btn-activate" class="btn btn-primary">激活</button>
+          <label>💎 升级提示词宠物</label>
+          <div id="pricing-card" style="background:linear-gradient(135deg,#2a2a3a,#1e1e2e);border:1px solid #cba6f7;border-radius:10px;padding:14px;text-align:center;margin-top:6px;">
+            <div style="font-size:28px;font-weight:700;color:#f9e2af;">¥19.9</div>
+            <div style="font-size:11px;color:#a6adc8;margin:2px 0 8px;">一次性买断 · 永久解锁</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;color:#cdd6f4;text-align:left;margin-bottom:8px;padding:0 8px;">
+              <div>✅ 每日无限提问</div>
+              <div>✅ 全部130+模板</div>
+              <div>✅ 全部4种性格</div>
+              <div>✅ 每日挑战/习惯分析</div>
+            </div>
+            <div style="display:flex;gap:6px;justify-content:center;">
+              <input type="text" id="license-key" placeholder="输入激活码" style="background:#313244;color:#cdd6f4;border:1px solid #45475a;padding:5px 10px;border-radius:6px;font-size:11px;width:150px">
+              <button id="btn-activate" class="btn btn-primary" style="font-size:11px;white-space:nowrap;">🔓 激活</button>
+            </div>
+            <span id="license-status" class="hint" style="display:block;margin-top:6px;"></span>
           </div>
-          <span id="license-status" class="hint"></span>
         </div>
       </div>
 
@@ -112,12 +122,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label>性格</label>
+          <label>性格（全部免费开放）</label>
           <select id="pet-personality">
-            <option value="warm">🌸 暖心型 — 温柔鼓励（免费）</option>
-            <option value="tsundere">😤 傲娇型 — 反差萌（付费解锁）</option>
-            <option value="sarcastic">😏 毒舌型 — 机智吐槽（付费解锁）</option>
-            <option value="mentor">🎓 导师型 — 专业指导（付费解锁）</option>
+            <option value="warm">🌸 暖心型 — 温柔鼓励</option>
+            <option value="tsundere">😤 傲娇型 — 反差萌</option>
+            <option value="sarcastic">😏 毒舌型 — 机智吐槽</option>
+            <option value="mentor">🎓 导师型 — 专业指导</option>
           </select>
         </div>
         <div class="form-group">
